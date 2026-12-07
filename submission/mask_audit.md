@@ -1,4 +1,3 @@
-<!-- auto --> (bước 1 tự sinh file này; viết phần nhận xét của bạn ở cuối rồi xoá dòng auto)
 # Mask audit · A-0002 · decision 3/4
 
 Người dùng: Lo lx-0260 bi tre, doi sang xe khac phu hop giup toi.
@@ -41,4 +40,7 @@ Người dùng: Lo lx-0260 bi tre, doi sang xe khac phu hop giup toi.
 
 ## Nhận xét của bạn
 
-<!-- 3–5 câu: phần nào bị loại, vì sao tool result không được tính loss, điều gì xảy ra nếu dùng mode "everything". -->
+Ở mode `decision`, chỉ 37/1194 token (3,1%) mang loss: đúng một khối `<tool_call>…</tool_call><|im_end|>` là quyết định cuối của dòng. System prompt, câu hỏi của người dùng, các lượt assistant trước đó và mọi `<tool_response>` đều bị loại khỏi loss (chỉ làm context).
+Tool result không được tính loss vì đó là dữ liệu do môi trường (database) trả về, không phải thứ model phải sinh ra; nếu train lên nó, model sẽ học cách tự bịa observation thay vì gọi tool và chờ kết quả thật.
+Nếu dùng mode `everything` thì toàn bộ 1194 token đều mang loss: phần lớn gradient đi vào việc chép lại system prompt và tool response, tín hiệu từ quyết định thật bị pha loãng khoảng 30 lần, và model bị dạy sinh cả lời của thế giới.
+Ngoài ra prompt lúc inference là prefix của text lúc train (True), nhưng nếu render cả trajectory thành một dòng thì chỉ 1/4 lượt có prefix đúng, vì template xoá khối `<think>` ở các lượt cũ. Đó là lý do mỗi quyết định được tách thành một dòng riêng.
