@@ -9,7 +9,7 @@ Link adapter / GGUF: https://drive.google.com/drive/folders/1OZ9gzHQT6GxzbpzLtGI
 Chỉ quyết định cuối của mỗi dòng (`<tool_call>…</tool_call><|im_end|>`) mang loss: 37/1194 token (3,1%) ở row mẫu A-0002. System prompt, câu hỏi, các lượt trước và mọi tool result chỉ là context, vì tool result là lời của môi trường; train lên nó dạy model tự bịa observation. Prompt lúc inference là prefix của text lúc train.
 
 ## 2 · Train
-Config: r=16, α=32, target all-linear, lr 2e-4, **0,5 epoch** (giảm từ 1 epoch để kịp chạy trên Colab miễn phí) · rows: 1040 (pool 1058 trajectory → 782 sau lọc verdict → 727 sau khử trùng → 1040 dòng quyết định; tách theo `task_id`, task dev không vào train) · thời gian: không ghi lại (không lưu output ô train).
+Config: r=16, α=32, target all-linear, lr 2e-4, 1 epoch · rows: 1040 (pool 1058 trajectory → 782 sau lọc verdict → 727 sau khử trùng → 1040 dòng quyết định; tách theo `task_id`, task dev không vào train) · thời gian: không ghi lại (không lưu output ô train).
 Loss giảm chỉ cho biết model chép lại dữ liệu train tốt hơn, không cho biết nó gọi tool đúng trên task chưa thấy, nên adapter được đánh giá bằng pass^k trên dev ở bước 3 chứ không bằng loss.
 
 ## 3 · Base vs adapted trên cùng dev task / benchmark item IDs (k = 3)
@@ -38,6 +38,6 @@ Export không làm mất điểm trên slice này: f16 và Q4_K_M đều giữ p
 
 ## 5 · Điều chúng tôi chưa chắc
 - Mẫu nhỏ: so sánh chỉ trên 20 task mỗi contract, export chỉ 10 task, k = 3, một seed train và một lần đánh giá ở temperature 0.7. Khác biệt cỡ 0.05 (1 task) không đáng tin.
-- Train 0,5 epoch thay vì 1 epoch của cấu hình chuẩn, nên chưa biết adapter 1 epoch có hơn hay regression SQL nặng hơn.
+- Chỉ một cấu hình train (r=16, lr 2e-4, 1 epoch), không sweep, nên chưa biết regression SQL có do cấu hình này hay không.
 - Một lần chạy trước đó (runtime Colab bị reset, mất file) cho số khác; báo cáo này chỉ dùng số của lần chạy có file trong `results/`.
 - Không chạy bonus (sweep, `--no-template-kwargs`, train cả hai contract).
