@@ -23,7 +23,10 @@ Loss giảm chỉ cho biết model chép lại dữ liệu train tốt hơn, kh�
 | regression: contract còn lại | base → adapted | 0.20 → 0.15 | |
 
 Base zero-shot chỉ đạt pass^k 0.15, few-shot 0.35, nên baseline cần thắng là few-shot.
-Kết luận: trên contract A (tool-call), adapter với prompt zero thắng rõ prompt mạnh nhất của base (0.85 so với 0.35 pass^k) và tốn ít token hơn khoảng 3,4 lần cho mỗi task giải được (3260 so với 11072), vì không cần 4 ví dụ trong prompt (1028 so với 1920 token prompt mỗi call). Đổi lại, trên contract B (SQL, không train) pass^k giảm từ 0.20 xuống 0.15 (−0.05), trong khi pass^1 tăng nhẹ 0.30 → 0.33 và format 0.63 → 0.75. Với 20 task, chênh 0.05 chỉ là 1 task, nên mình coi đây là dấu hiệu regression nhẹ (kém ổn định hơn qua k lượt) chứ chưa chắc chắn.
+Kết luận:
+- **Có, fine-tune thắng.** Trên việc gọi tool (contract A), model đã fine-tune giải đúng ổn định cả 3 lượt ở 85% số task (pass^k 0.85). Model gốc dù được cho 4 ví dụ mẫu (cách prompt tốt nhất của nó) chỉ đạt 35% (0.35).
+- **Rẻ hơn.** Model fine-tune không cần ví dụ mẫu trong prompt (khoảng 1028 so với 1920 token mỗi lần gọi), nên mỗi task giải được chỉ tốn khoảng 3260 token, so với 11072 của model gốc, tức ít hơn khoảng 3,4 lần.
+- **Cái giá phải trả có thể là SQL kém đi một chút.** Ở SQL (contract B, không được train), tỉ lệ đúng cả 3 lượt giảm từ 0.20 xuống 0.15, dù tỉ lệ đúng một lượt lại tăng nhẹ (0.30 → 0.33). Với 20 task, mức chênh này chỉ là 1 task, nên mình chưa dám khẳng định adapter làm hỏng SQL. Chỉ có thể nói nó có vẻ kém ổn định hơn một chút.
 
 ## 4 · Export
 Round-trip trên 10 dev task đầu (`--limit 10`), k = 3, so với adapter HF trên đúng 10 task đó.
